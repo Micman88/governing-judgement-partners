@@ -24,7 +24,7 @@ window.GJ_CONFIG = {
   unlockKey: "gj_unlocked",
 
   contributors: [
-    { name: "Mark Enzer", role: "", approved: true },
+    { name: "Mark Enzer", role: "Former Head of the National Digital Twin programme", approved: true },
     { name: "Professor Abdullahi Saka", role: "Professor of Sustainable Digital Construction and Enterprise, and Director of RAI4BE Hub", approved: true },
     { name: "Andy Levy", role: "Head of Projects, Estates Division, University of Cambridge", approved: true },
     { name: "Mark Farmer", role: "Founder, Cast, and author of the 2016 Farmer Review, Modernise or Die", approved: true },
