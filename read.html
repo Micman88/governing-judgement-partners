@@ -7,31 +7,34 @@
 <title>Read Governing Judgement | The Feenix Playbook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Arimo:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script>
-  // Soft gate: only visitors who submitted the form (or arrived from the email) can read here.
+  // Soft gate: only visitors who filled in the form (or arrived from the email link) can read here.
+  // Public site: read.html            Partner site: read.html?ed=cices
   (function(){
-    var C = window.GJ_CONFIG || {}, KEY = C.unlockKey || "gj_unlocked", ok = false;
+    var C = window.GJ_CONFIG || {}, KEY = C.unlockKey || "gj_unlocked", qs = new URLSearchParams(location.search), ok = false;
+    var ed = qs.get("ed"), E = (C.editions || {})[ed];
     try{
-      if(new URLSearchParams(location.search).get("via") === "email"){ localStorage.setItem(KEY,"1"); }
+      if(qs.get("via") === "email"){ localStorage.setItem(KEY, "1"); }
       ok = localStorage.getItem(KEY) === "1";
-      if(C.partner){ var p = JSON.parse(localStorage.getItem("gj_partner") || "null"); ok = !!(p && p.name && p.company); }
-    }catch(e){ ok = !C.partner && new URLSearchParams(location.search).get("via") === "email"; }
-    if(!ok){ location.replace("index.html?gate=read"); }
+    }catch(e){ ok = qs.get("via") === "email"; }
+    var home = C.editions ? (E ? ed + "/index.html" : (C.homePage || "index.html")) : "index.html";
+    window.GJ_HOME = home;
+    if(!ok){ location.replace(home + "?gate=read"); }
   })();
 </script>
 <style>
 :root{--teal:#0b6b6b;--teal-ink:#0d3b3f;--copper:#9a5532;--bg:#1b3438}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(ellipse at center,#25474c 0%,#122a2d 70%);font-family:"Lexend",Arial,sans-serif;color:#fff;overflow:hidden;display:flex;flex-direction:column}
+body{margin:0;background:radial-gradient(ellipse at center,#25474c 0%,#122a2d 70%);font-family:"Arimo",Arial,sans-serif;color:#fff;overflow:hidden;display:flex;flex-direction:column}
 .bar{flex:none;background:rgba(9,32,35,.92);box-shadow:0 2px 12px rgba(0,0,0,.3);position:relative;z-index:10}
 .bar .in{max-width:1400px;margin:0 auto;padding:0 16px;height:58px;display:flex;align-items:center;gap:12px}
 .brand{color:#fff;text-decoration:none;font-family:"Noto Serif",Georgia,serif;letter-spacing:.2em;font-size:16px}
 .title{font-family:"Noto Serif",Georgia,serif;font-size:15px;opacity:.85;white-space:nowrap}
 .sp{flex:1}
-.ctl{font:600 13px "Lexend",Arial,sans-serif;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:5px;padding:8px 11px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.ctl{font:600 13px "Arimo",Arial,sans-serif;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:5px;padding:8px 11px;cursor:pointer;text-decoration:none;white-space:nowrap}
 .ctl:hover{background:rgba(255,255,255,.2)}
 select.ctl{appearance:none;-webkit-appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat}
 select.ctl option{color:#161a1b}
@@ -53,10 +56,7 @@ select.ctl option{color:#161a1b}
 .links a.tpl{animation:pulse 2.4s ease-in-out 3}
 .links a.tpl:hover{background:rgba(255,255,255,.14);box-shadow:0 0 0 2px rgba(255,255,255,.8)}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 3px rgba(255,255,255,.7)}}
-/* partner edition stamps */
-.stamp{position:absolute;left:0;right:0;bottom:0.9%;z-index:3;text-align:center;font:400 calc(var(--pw,400px)*0.019) "Lexend",Arial,sans-serif;color:#6b7777;letter-spacing:.02em;pointer-events:none}
-.stamp.cover{bottom:3.2%;font-size:calc(var(--pw,400px)*0.03);color:#fff;font-family:"Noto Serif",Georgia,serif;letter-spacing:.04em}
-.edition{font-size:12px;color:#D9B26A;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+.edition{font-family:"Noto Serif",Georgia,serif;font-size:13px;color:#D9B26A;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
 .hint{flex:none;text-align:center;font-size:12.5px;opacity:.65;padding:4px 10px 12px}
 #loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:20;background:inherit}
 #loading img{height:min(60vh,520px);box-shadow:0 20px 50px rgba(0,0,0,.5);border-radius:2px}
@@ -67,27 +67,14 @@ select.ctl option{color:#161a1b}
 </head>
 <body>
 <div class="bar"><div class="in">
-  <a class="brand" href="index.html">FEENIX</a>
+  <a class="brand" id="home" href="index.html">FEENIX</a>
   <span class="title">Governing Judgement</span>
   <span class="edition" id="edition" hidden></span>
   <span class="sp"></span>
-  <select class="ctl" id="jump" aria-label="Go to section">
+  <select class="ctl" id="jump" aria-label="Go to a section of the playbook">
     <option value="">Contents</option>
-    <option value="0">Cover</option>
-    <option value="2">Contents page</option>
-    <option value="6">Start here</option>
-    <option value="14">Part 1  Why it matters</option>
-    <option value="26">The landscape</option>
-    <option value="38">Part 2  Decide</option>
-    <option value="58">Part 3  Use</option>
-    <option value="74">Part 4  Check</option>
-    <option value="90">Part 5  Prove</option>
-    <option value="114">Part 6  Review</option>
-    <option value="130">Part 7  Agents</option>
-    <option value="158">Making it stick</option>
-    <option value="172">Further information</option>
   </select>
-  <a class="ctl tpl" href="templates.html" target="_blank" rel="noopener">Templates</a>
+  <a class="ctl tpl" id="tplBtn" href="templates.html" target="_blank" rel="noopener">Templates</a>
   <span class="pg" id="pg"></span>
   <button class="ctl full" id="full" type="button">Full screen</button>
 </div></div>
@@ -98,18 +85,21 @@ select.ctl option{color:#161a1b}
   <button class="nav" id="next" aria-label="Next page">&#8250;</button>
   <div id="loading"><img src="images/cover.jpg" alt=""><div class="msg" id="msg">Opening the playbook...</div></div>
 </div>
-<div class="hint" id="hint">Drag a page corner, swipe, or use the arrow keys to turn pages. Highlighted boxes are clickable.</div>
+<div class="hint" id="hint">Drag a page corner, swipe, or use the arrow keys to turn pages. Highlighted boxes are clickable. Template titles download the template.</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
 <script>
 (function(){
   var CFG = window.GJ_CONFIG || {};
-  var PDF_URL = CFG.readerPdf || "Governing-Judgement-Playbook-Reader.pdf";
-  var PARTNER = null;
-  try{ if(CFG.partner) PARTNER = JSON.parse(localStorage.getItem("gj_partner") || "null"); }catch(e){}
-  if(PARTNER){ var ed = document.getElementById("edition"); ed.textContent = "Prepared for " + PARTNER.company; ed.hidden = false; }
-  var PAGE_W = 420.9, PAGE_H = 595.3;          // A5, the playbook page size
+  var QS = new URLSearchParams(location.search), ED = QS.get("ed"), EDN = (CFG.editions || {})[ED] || null;
+  var PDF_URL = EDN ? EDN.pdf : (CFG.readerPdf || CFG.pdfFile);
+  var TPL = CFG.templatesPage || "templates.html";
+  document.getElementById("home").href = window.GJ_HOME || "index.html";
+  document.getElementById("tplBtn").href = TPL;
+  var label0 = EDN ? EDN.label + " edition" : (CFG.editionLabel || "");
+  if(label0){ var edEl = document.getElementById("edition"); edEl.textContent = label0; edEl.hidden = false; }
+  var PAGE_W = 420.9, PAGE_H = 595.3;          // replaced by the real page size once the PDF opens
   var KEEP = 6, DROP = 14;                       // render pages near the current one, free memory far away
   pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
@@ -180,7 +170,7 @@ select.ctl option{color:#161a1b}
           el.href = a.url; el.target = "_blank"; el.rel = "noopener";
           if(a.url.indexOf("templates.html") > -1){
             var t = (a.url.split("?")[1] || "");
-            el.href = "templates.html" + (t ? "?" + t : ""); el.className = "tpl"; el.title = "Download this template";
+            el.href = TPL + (t ? "?" + t : ""); el.className = "tpl"; el.title = "Download this template";
           }
           else el.title = a.url;
         } else if(a.dest){
@@ -213,17 +203,36 @@ select.ctl option{color:#161a1b}
   task.onProgress = function(p){ if(p.total) msg.textContent = "Opening the playbook... " + Math.round(p.loaded / p.total * 100) + "%"; };
   task.promise.then(function(doc){
     pdf = doc; N = doc.numPages;
+    return doc.getPage(1).then(function(p1){
+      var v = p1.getViewport({scale:1}); PAGE_W = v.width; PAGE_H = v.height; fit();
+      buildContents();
+      buildBook();
+    });
+  }).catch(function(){
+    msg.innerHTML = 'The playbook could not load. Please refresh the page, or use the download link in the email we sent you.';
+  });
+
+  function buildContents(){
+    var sel = document.getElementById("jump");
+    function add(label, idx){ var o = document.createElement("option"); o.value = String(idx); o.textContent = label; sel.appendChild(o); }
+    var fallback = function(){ (CFG.contents || []).forEach(function(c){ add(c[0], c[1] - 1); }); };
+    pdf.getOutline().then(function(items){
+      if(!items || !items.length){ fallback(); return; }
+      var jobs = items.map(function(it){
+        var d = typeof it.dest === "string" ? pdf.getDestination(it.dest) : Promise.resolve(it.dest);
+        return d.then(function(dest){ return dest ? pdf.getPageIndex(dest[0]) : null; }).catch(function(){ return null; })
+                .then(function(idx){ return { t: it.title, i: idx }; });
+      });
+      Promise.all(jobs).then(function(r){ r.forEach(function(x){ if(x.i != null && x.t) add(x.t.replace(/\s+/g, " ").trim(), x.i); }); if(sel.options.length < 2) fallback(); });
+    }).catch(fallback);
+  }
+
+  function buildBook(){
     for(var i = 0; i < N; i++){
       var d = document.createElement("div");
       d.className = "page";
       if(i === 0 || i === N - 1) d.setAttribute("data-density", "hard");
       d.innerHTML = '<div class="pc"><div class="ph">Page ' + printed(i) + '</div><div class="links"></div></div>';
-      if(PARTNER){
-        var st = document.createElement("div");
-        st.className = "stamp" + (i === 0 ? " cover" : "");
-        st.textContent = i === 0 ? "Prepared for " + PARTNER.company : "Prepared for " + PARTNER.name + ", " + PARTNER.company;
-        d.querySelector(".pc").appendChild(st);
-      }
       book.appendChild(d); pages.push(d);
     }
     flip = new St.PageFlip(book, {
@@ -237,9 +246,7 @@ select.ctl option{color:#161a1b}
     flip.on("changeOrientation", function(){ update(flip.getCurrentPageIndex()); });
     document.getElementById("loading").style.display = "none";
     update(0);
-  }).catch(function(){
-    msg.innerHTML = 'The playbook could not load. Please refresh the page, or open the PDF we emailed you.';
-  });
+  }
 
   document.getElementById("prev").onclick = function(){ flip && flip.flipPrev(); };
   document.getElementById("next").onclick = function(){ flip && flip.flipNext(); };
@@ -251,7 +258,7 @@ select.ctl option{color:#161a1b}
   document.getElementById("jump").onchange = function(){
     var v = this.value; this.value = "";
     if(v === "") return;
-    go(v === "0" ? 0 : Math.max(0, parseInt(v, 10) - 1));
+    go(parseInt(v, 10));
   };
   document.getElementById("full").onclick = function(){
     if(!document.fullscreenElement){ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
