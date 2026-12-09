@@ -7,10 +7,9 @@
 <title>Governing Judgement: AI governance playbook | Feenix</title>
 <meta name="description" id="metaDesc" content="A free playbook and 22 editable templates for adopting AI in the built environment without losing professional judgement or accountability. Read it free.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://governing-judgement.feenix.tech/">
 <meta property="og:title" content="Governing Judgement | Feenix">
 <meta property="og:description" content="The free playbook for adopting AI in the built environment without losing professional judgement or accountability.">
-<meta property="og:image" content="https://governing-judgement.feenix.tech/images/og.jpg">
+<meta property="og:image" content="https://feenix-limited.github.io/governing-judgement-partners/images/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
 <meta name="twitter:card" content="summary_large_image">
@@ -234,13 +233,12 @@ html[data-theme="sepia"] .panel .lead,html[data-theme="sepia"] .fine,html[data-t
 .fw-by .role{font-size:14.5px;color:var(--muted);line-height:1.5}
 .fw-by .org{display:inline-block;margin-top:16px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-dark);border:1.5px solid var(--teal);border-radius:20px;padding:5px 12px}
 .fw-text p{font-size:18px;line-height:1.75;margin:0 0 18px;color:#2a2f30}
-.fw-text p:first-child{font-family:var(--serif);font-size:23px;line-height:1.55;color:var(--ink)}
 .fw-more[hidden]{display:none}
 .fw-toggle{margin-top:6px;background:none;border:0;padding:0;font:700 15px var(--sans);color:var(--teal-dark);cursor:pointer;border-bottom:2px solid var(--gold)}
 .fw-sign{margin-top:26px;font-family:var(--serif);font-size:18px}
 .fw-sign span{display:block;font-family:var(--sans);font-size:14px;color:var(--muted);margin-top:4px}
 @media (max-width:900px){ .fw-grid{grid-template-columns:1fr;gap:24px} .fw-by{position:static} }
-html[data-theme="dark"] .foreword{background:#111414;border-color:#263030} html[data-theme="dark"] .fw-text p{color:#dfe7e7} html[data-theme="dark"] .fw-text p:first-child{color:#fff}
+html[data-theme="dark"] .foreword{background:#111414;border-color:#263030} html[data-theme="dark"] .fw-text p{color:#dfe7e7}
 html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] .fw-text p{color:#3d2f1c}
 </style>
 </head>
@@ -521,7 +519,7 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
     var payload = {
       fullName: name, email: email, role: "", organisation: (EDS[$("org").value] || {}).label || "", edition: $("org").value, page: P.slug || "", action: intent,
       privacyAccepted: "Yes", marketingOptIn: $("optin").checked ? "Yes" : "No",
-      source: (C.sourceTag ? C.sourceTag + " / " : "") + src, stage: LAUNCH ? "launch" : "prelaunch", website: $("website").value
+      source: (C.sourceTag ? C.sourceTag + " / " : "") + src, stage: LAUNCH ? "postlaunch" : "prelaunch", website: $("website").value
     };
     var label = btn.textContent; btn.disabled = true; btn.textContent = "Sending...";
     var send = (C.testMode && !C.flowUrl) ? Promise.resolve({ ok: true }) : fetch(C.flowUrl, { method:"POST", headers:{ "Content-Type":"text/plain;charset=UTF-8" }, body: JSON.stringify(payload) });
@@ -534,6 +532,7 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
           store(KEY, "1"); store("gj_edition", $("org").value); setDone($("org").value);
           $("doneText").textContent = "Your copy is on its way. If it is not there in a few minutes, check your junk folder. You can start now.";
           if(intent === "download") setTimeout(goDownload, 600);
+          if(intent === "read") setTimeout(goRead, 1500);
         } else {
           $("doneText").textContent = "You are on the list. We will email Governing Judgement to you on 4 January 2027. If it has not arrived by the end of that day, check your junk folder or email hello@feenix.tech.";
         }
