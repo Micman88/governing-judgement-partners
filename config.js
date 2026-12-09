@@ -6,7 +6,7 @@
 window.GJ_CONFIG = {
 
   // 1. Power Automate address of the flow "GJ Launch Leads" (the same address as the main site).
-  flowUrl: "",
+  flowUrl: "https://defaultc6000866469442dca28bbd9015fc78.92.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/22/workflows/af2be4a2be9e4a628a78592b84b9f162/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=3_i0FtWV82pr7rvKVybrXBMfK6pE9itoDx4SdpEYxHk",
   testMode: true,       // true = the form works but sends nothing. Set to false on launch day.
   sourceTag: "partner",
   mode: "launch",
