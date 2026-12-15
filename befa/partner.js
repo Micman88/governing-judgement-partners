@@ -7,7 +7,7 @@ window.GJ_PARTNER = {
 
   slug: "befa",   // must match this folder's name and the edition in ../config.js
   name: "BEFA",
-  label: "For BEFA members",   // top line wording; leave "" for "in association with BEFA"
+  label: "BEFA edition",   // top line wording; leave "" for "in association with BEFA"
 
   // "Foreword by ..." under the title. Type the name between the quote marks.
   // While it is empty, the line stays hidden.
