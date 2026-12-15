@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Governing Judgement | Feenix">
 <meta property="og:description" content="The free playbook for adopting AI in the built environment without losing professional judgement or accountability.">
-<meta property="og:image" content="https://feenix-limited.github.io/governing-judgement-partners/images/og.jpg">
+<meta property="og:image" content="https://playbook.feenix.tech/images/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
 <meta name="twitter:card" content="summary_large_image">
@@ -53,6 +53,7 @@ section{padding:88px 0}
 .top .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:56px;align-items:center;padding:70px 0 100px}
 .top .label{color:var(--gold)}
 .top h1{font-weight:400;font-size:clamp(48px,7vw,86px);margin:18px 0 22px;letter-spacing:-.01em}
+.top .fw-hero{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1.4;color:var(--gold);margin:-6px 0 28px}
 .top .sub{font-size:21px;line-height:1.5;max-width:580px;margin:0 0 14px;color:#e9efef}
 .top .support{font-size:16px;color:#b8c6c6;max-width:560px;margin:0 0 28px}
 .date{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--black);background:var(--gold);padding:7px 12px;border-radius:3px;margin-bottom:26px}
@@ -264,10 +265,11 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
       <div>
         <div class="label" id="heroLabel">The Feenix Playbook</div>
         <h1>Governing Judgement</h1>
+        <p class="fw-hero" id="fwHero" hidden></p>
         <p class="sub">The playbook for adopting AI in the built environment without losing professional judgement or accountability.</p>
         <p class="support">Seven parts and 22 editable Word and Excel templates, free to use and adapt in your organisation.</p>
         <div class="ctas post"><button class="btn btn-gold" data-act="download">Download my copy</button><button class="btn btn-line" data-act="read">Read online</button></div>
-        <p class="under post">Free to use and adapt under the Feenix Governing Judgement Licence.<span id="fwLine" hidden></span></p>
+        <p class="under post">Free to use and adapt under the Feenix Governing Judgement Licence.</p>
       </div>
       <img class="cover" src="../images/cover.jpg" alt="Cover of Governing Judgement, the Feenix playbook">
     </div>
@@ -276,25 +278,6 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
 </header>
 
 <main>
-  <section class="foreword" id="foreword" aria-labelledby="fwTitle" hidden>
-    <div class="wrap fw-grid">
-      <div class="fw-by">
-        <div class="label" id="fwTitle">Foreword</div>
-        <div class="who" id="fwWho"></div>
-        <div class="role" id="fwRole"></div>
-        <div class="org" id="fwOrg"></div>
-      </div>
-      <div class="fw-text">
-        <div id="fwFirst"></div>
-        <div class="fw-more" id="fwMore" hidden>
-          <div id="fwRest"></div>
-          <div class="fw-sign" id="fwSign"></div>
-        </div>
-        <button class="fw-toggle" id="fwToggle" type="button" aria-expanded="false" aria-controls="fwMore">Read the full foreword</button>
-      </div>
-    </div>
-  </section>
-
   <section>
     <div class="wrap">
       <div class="label">Why this playbook exists</div>
@@ -418,19 +401,14 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
   // ---- this partner: label, foreword, dropdown ----
   (function(){
     var name = P.name || "";
-    if(name){ document.getElementById("heroLabel").innerHTML = "The Feenix Playbook &middot; in association with " + esc(name); document.title = "Governing Judgement | in association with " + name + " | Feenix"; }
+    if(name){
+      var tag = P.label || ("in association with " + name);      // a partner can choose its own wording
+      document.getElementById("heroLabel").innerHTML = "The Feenix Playbook &middot; " + esc(tag);
+      document.title = "Governing Judgement | " + (P.label ? name : tag) + " | Feenix";
+    }
     var F = P.foreword || {};
-    if(F.show === true && F.by && (F.paragraphs || []).length){
-      document.getElementById("fwWho").textContent = F.by;
-      document.getElementById("fwRole").textContent = F.title || "";
-      document.getElementById("fwOrg").textContent = F.organisation || name;
-      var paras = F.paragraphs.map(function(t){ return "<p>" + esc(t) + "</p>"; });
-      document.getElementById("fwFirst").innerHTML = paras.slice(0, 2).join("");
-      document.getElementById("fwRest").innerHTML = paras.slice(2).join("");
-      document.getElementById("fwSign").innerHTML = esc(F.by) + (F.title ? "<span>" + esc(F.title) + "</span>" : "");
-      if(paras.length <= 2){ document.getElementById("fwToggle").hidden = true; document.getElementById("fwMore").hidden = false; }
-      var line = document.getElementById("fwLine"); line.textContent = " With a foreword by " + F.by + ", " + (F.organisation || name) + "."; line.hidden = false;
-      document.getElementById("foreword").hidden = false;
+    if(F.by){
+      var fh = document.getElementById("fwHero"); fh.textContent = "Foreword by " + F.by; fh.hidden = false;
     }
     var sel = document.getElementById("org");
     Object.keys(EDS).forEach(function(slug){
@@ -568,7 +546,7 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
   function voice(){ var v = synth.getVoices(); return v.filter(function(x){ return /en-GB/i.test(x.lang); })[0] || v.filter(function(x){ return /^en/i.test(x.lang); })[0] || null; }
   function visible(el){ return !el.closest("[hidden]") && el.offsetParent !== null; }
   function build(){
-    var sel = ".top h1,.top .sub,.top .support,.top .date,.top .under,main h2,main .intro,main .fig,main .part,main .routes,main .guide-list li,main .small,main .person,main blockquote,main .by,main .cta .under";
+    var sel = ".top h1,.top .fw-hero,.top .sub,.top .support,.top .date,.top .under,main h2,main .intro,main .fig,main .part,main .routes,main .guide-list li,main .small,main .person,main blockquote,main .by,main .cta .under";
     return Array.prototype.filter.call(document.querySelectorAll(sel), visible);
   }
   function clear(){ if(current) current.classList.remove("reading"); current = null; }
@@ -634,10 +612,6 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
   });
   document.addEventListener("click", function(){ closeAll(); });
 })();
-</script>
-<script>
-(function(){ var b=document.getElementById("fwToggle"), m=document.getElementById("fwMore");
- b.addEventListener("click",function(){ var open=m.hidden; m.hidden=!open; b.setAttribute("aria-expanded",String(open)); b.textContent=open?"Show less":"Read the full foreword"; });})();
 </script>
 </body>
 </html>

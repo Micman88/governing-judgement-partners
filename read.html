@@ -117,12 +117,13 @@ select.ctl option{color:#161a1b}
     book.style.setProperty("--pw", (w / (portrait() ? 1 : 2)) + "px");
   }
 
-  function printed(i){ return PRINTED[i] || (i + 1); }   // single page index -> number printed on that page
+  function printed(i){ return PRINTED.length ? (PRINTED[i] || null) : (i + 1); }   // number printed on that page, null if none
   function label(i){
     if(i <= 0) return "Cover";
     if(i >= N - 1) return "Back cover";
-    if(portrait() || !flip || flip.getOrientation() === "portrait") return "Page " + printed(i);
+    if(portrait() || !flip || flip.getOrientation() === "portrait") return printed(i) ? "Page " + printed(i) : "";
     var a = (i % 2 === 1) ? i : i - 1;          // spreads are (odd, even) pairs
+    if(!printed(a) || !printed(a + 1)) return "";  // unnumbered pages, such as a partner foreword
     return "Pages " + printed(a) + " to " + printed(a + 1);
   }
 
@@ -252,8 +253,11 @@ select.ctl option{color:#161a1b}
         else { if(L) PRINTED[a] = parseInt(L, 10); if(R) PRINTED[a + 1] = parseInt(R, 10); }
       }).catch(function(){});
     })).then(function(){
-      for(var i = 1; i < N - 1; i++){ if(!PRINTED[i] && PRINTED[i - 1]) PRINTED[i] = PRINTED[i - 1] + 1; }
-      for(var j = N - 2; j > 0; j--){ if(!PRINTED[j] && PRINTED[j + 1]) PRINTED[j] = PRINTED[j + 1] - 1; }
+      var have = {}; PRINTED.forEach(function(n){ if(n) have[n] = true; });
+      for(var i = 1; i < N - 1; i++){
+        if(PRINTED[i] || !PRINTED[i - 1]) continue;
+        var n = PRINTED[i - 1] + 1; if(!have[n]){ PRINTED[i] = n; have[n] = true; }
+      }
       if(flip) update(flip.getCurrentPageIndex());
     });
   }
@@ -271,16 +275,13 @@ select.ctl option{color:#161a1b}
   function buildContents(){
     var sel = document.getElementById("jump");
     function add(label, idx){ var o = document.createElement("option"); o.value = String(idx); o.textContent = label; sel.appendChild(o); }
-    function fromList(){ CONTENTS.forEach(function(c){ add(c[0], c[1] === 1 ? 0 : singleFor(c[1])); }); }
-    pdf.getOutline().then(function(items){
-      if(!items || items.length < 5){ fromList(); return; }
-      var jobs = items.map(function(it){
-        var d = typeof it.dest === "string" ? pdf.getDestination(it.dest) : Promise.resolve(it.dest);
-        return d.then(function(dest){ return dest ? pdf.getPageIndex(dest[0]).then(function(pi){ return toSingle(pi, typeof dest[2] === "number" ? dest[2] : null); }) : null; })
-                .catch(function(){ return null; }).then(function(idx){ return { t: it.title, i: idx }; });
-      });
-      Promise.all(jobs).then(function(r){ r.forEach(function(x){ if(x.i != null && x.t) add(x.t.replace(/\s+/g, " ").trim(), x.i); }); });
-    }).catch(fromList);
+    // partner editions: an unnumbered foreword spread near the front (after the contents)
+    var fw = -1;
+    for(var i = 1; i < Math.min(N - 1, 12); i++){ if(!PRINTED[i] && !PRINTED[i + 1] && PRINTED[i - 1]){ fw = i; break; } }
+    CONTENTS.forEach(function(c){
+      add(c[0], c[1] === 1 ? 0 : singleFor(c[1]));
+      if(fw > 0 && c[0] === "Contents") add("Foreword", fw);
+    });
   }
 
   function buildBook(){
