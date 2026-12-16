@@ -12,7 +12,7 @@ window.GJ_PARTNER = {
   // "Foreword by ..." under the title. Type the name between the quote marks.
   // While it is empty, the line stays hidden.
   foreword: {
-    by: ""
+    by: "Marek Suchocki"
   }
 
 };
