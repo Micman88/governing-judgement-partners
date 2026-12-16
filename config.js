@@ -24,9 +24,6 @@ window.GJ_CONFIG = {
     "ce-midlands": { label: "Constructing Excellence Midlands", pdf: "playbooks/Governing-Judgement-Feenix-Playbook-CE-Midlands.pdf" },
     "cices": { label: "CICES", pdf: "playbooks/Governing-Judgement-Feenix-Playbook-CICES.pdf" },
     "befa": { label: "BEFA", pdf: "playbooks/Governing-Judgement-Feenix-Playbook-BEFA.pdf" },
-    "built-intelligence": { label: "Built Intelligence", pdf: "playbooks/Governing-Judgement-Feenix-Playbook-Built-Intelligence.pdf" },
-    "nocn": { label: "NOCN", pdf: "playbooks/Governing-Judgement-Feenix-Playbook-NOCN.pdf" },
-    "bpic": { label: "BPIC", pdf: "playbooks/Governing-Judgement-Feenix-Playbook-BPIC.pdf" },
     "clic": { label: "CLIC", pdf: "playbooks/Governing-Judgement-Feenix-Playbook-CLIC.pdf" }
   },
 
