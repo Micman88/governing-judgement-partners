@@ -30,7 +30,7 @@ window.GJ_CONFIG = {
   // 4. Shared pages
   // Until 4 January the templates page is on the preview site; on 4 January change this one line to:
   //   templatesPage: "https://governing-judgement.feenix.tech/templates.html",
-  templatesPage: "https://feenix-limited.github.io/governing-judgement-launch/templates.html",
+  templatesPage: "https://governing-judgement.feenix.tech/templates.html",
   unlockKey: "gj_unlocked",
 
   contributors: [
