@@ -406,9 +406,9 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
   (function(){
     var name = P.name || "";
     if(name){
-      var tag = P.label || ("in association with " + name);      // a partner can choose its own wording
-      document.getElementById("heroLabel").innerHTML = "The Feenix Playbook &middot; " + esc(tag);
-      document.title = "Governing Judgement | " + (P.label ? name : tag) + " | Feenix";
+      var tag = P.label === false ? "" : (P.label || ("in association with " + name));   // label: false = no partner wording at all      // a partner can choose its own wording
+      document.getElementById("heroLabel").innerHTML = "The Feenix Playbook" + (tag ? " &middot; " + esc(tag) : "");
+      document.title = "Governing Judgement | " + (P.label === false || P.label ? name : tag) + " | Feenix";
     }
     var F = P.foreword || {};
     if(F.by){
