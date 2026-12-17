@@ -20,7 +20,7 @@ window.GJ_CONFIG = {
   //    "pdf" = the file name inside the playbooks folder. Spell it exactly.
   editions: {
     "qsi": { label: "QSi", pdf: "playbooks/Governing-Judgement-Feenix-Playbook-QSi.pdf" },
-    "empro": { label: "Empro", pdf: "playbooks/Governing-Judgement-Feenix-Playbook-Empro.pdf" },
+    "fm": { label: "Empro", pdf: "playbooks/Governing-Judgement-Feenix-Playbook-Empro.pdf" },
     "ce-midlands": { label: "Constructing Excellence Midlands", pdf: "playbooks/Governing-Judgement-Feenix-Playbook-CE-Midlands.pdf" },
     "cices": { label: "CICES", pdf: "playbooks/Governing-Judgement-Feenix-Playbook-CICES.pdf" },
     "befa": { label: "BEFA", pdf: "playbooks/Governing-Judgement-Feenix-Playbook-BEFA.pdf" },
