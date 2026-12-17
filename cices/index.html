@@ -394,7 +394,11 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
 (function(){
   var C = window.GJ_CONFIG || {};
   var LAUNCH = C.mode === "launch";
-  var KEY = C.unlockKey || "gj_unlocked";
+  var BASE = C.unlockKey || "gj_unlocked", SLUG = (window.GJ_PARTNER || {}).slug || "partner";
+  var KEY = BASE + "_" + SLUG;   // one key per partner landing page
+  // Remember who has signed up ON THIS PAGE only: each landing page asks once, then lets them straight in
+  function unlocked(){ try{ return localStorage.getItem(KEY) === "1"; }catch(e){ return false; } }
+  function markUnlocked(){ try{ localStorage.setItem(KEY, "1"); }catch(e){} }
   var P = window.GJ_PARTNER || {};
   var EDS = C.editions || {};
 
@@ -417,7 +421,7 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
       sel.appendChild(o);
     });
   })();
-  function chosen(){ var s = document.getElementById("org").value || P.slug; try{ return localStorage.getItem("gj_edition") || s; }catch(e){ return s; } }
+  function chosen(){ var s = document.getElementById("org").value || P.slug; try{ return localStorage.getItem("gj_edition_" + SLUG) || s; }catch(e){ return s; } }
   function edition(slug){ return EDS[slug] || EDS[P.slug] || {}; }
   function pdfFor(slug){ return "../" + (edition(slug).pdf || ""); }
   function readFor(slug){ return "../read.html?ed=" + encodeURIComponent(EDS[slug] ? slug : P.slug); }
@@ -456,7 +460,7 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
     intent = kind;
     if(LAUNCH){
       $("gateTitle").textContent = "Get your free copy";
-      $("gateLead").textContent = "Enter your details to " + (kind === "download" ? "download your copy" : "read online") + ". We will also email you a copy so it is there when you need it.";
+      $("gateLead").textContent = "Enter your details to " + (kind === "download" ? "download your copy" : "read online") + ". We will also email you a copy so it is there when you need it. Signed up on this page before? Use the Read online link in your email to open it on any device.";
       btn.textContent = kind === "download" ? "Download my copy" : "Read online";
     } else {
       $("gateTitle").textContent = "Reserve your free copy";
@@ -473,7 +477,7 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
     el.addEventListener("click", function(e){
       e.preventDefault();
       var act = el.getAttribute("data-act");
-      if(LAUNCH && get(KEY) === "1"){ if(act === "download") goDownload(); else goRead(); return; }
+      if(LAUNCH && unlocked()){ if(act === "download") goDownload(); else goRead(); return; }
       openGate(act);
     });
   });
@@ -483,7 +487,7 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
 
   var qs = new URLSearchParams(location.search);
   var src = qs.get("utm_source") || qs.get("source") || (document.referrer ? (new URL(document.referrer)).hostname : "direct");
-  if(qs.get("gate") === "read") openGate(LAUNCH ? "read" : "reserve");
+  if(qs.get("gate") === "read"){ if(LAUNCH && unlocked()) goRead(); else openGate(LAUNCH ? "read" : "reserve"); }
 
   form.addEventListener("submit", function(e){
     e.preventDefault(); err.textContent = "";
@@ -507,7 +511,7 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
         var first = name.split(/\s+/)[0];
         $("doneTitle").textContent = first ? "Thank you, " + first + "." : "Thank you.";
         if(LAUNCH){
-          store(KEY, "1"); store("gj_edition", $("org").value); setDone($("org").value);
+          markUnlocked(); store(BASE + "_" + $("org").value, "1"); store("gj_edition_" + SLUG, $("org").value); setDone($("org").value);
           $("doneText").textContent = "Your copy is on its way. If it is not there in a few minutes, check your junk folder. You can start now.";
           if(intent === "download") setTimeout(goDownload, 600);
           if(intent === "read") setTimeout(goRead, 1500);
