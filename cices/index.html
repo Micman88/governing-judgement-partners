@@ -125,6 +125,7 @@ footer .links{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 14px}
 .field .opt{font-weight:400;color:var(--muted)}
 .field .help{font-size:12.5px;color:var(--muted);margin-top:5px}
 .field input,.field select{width:100%;font:16px var(--sans);padding:12px 14px;border:1.5px solid #c8d2d2;border-radius:6px;background:#fff;color:var(--ink)}
+.field input.ro{background:#eef3f3;color:var(--ink);font-weight:700;cursor:default}
 .field input:focus,.field select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(7,145,147,.18)}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:8px 0 12px;color:#333}
 .check input{margin-top:3px;width:18px;height:18px;accent-color:var(--teal);flex:none}
@@ -369,11 +370,13 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
       <div class="label">Governing Judgement</div>
       <h3 id="gateTitle">Reserve your free copy</h3>
       <p class="lead" id="gateLead"></p>
+      <div class="field"><label for="channel">Channel</label><input id="channel" class="ro" readonly tabindex="-1" aria-readonly="true"></div>
       <div class="field"><label for="fullName">Full name</label><input id="fullName" autocomplete="name" required maxlength="120"></div>
       <div class="field"><label for="email">Work email</label><input id="email" type="email" autocomplete="email" required maxlength="200"></div>
-      <div class="field"><label for="org">Your organisation</label>
-        <select id="org" required><option value="">Choose one</option></select>
-        <div class="help">You will get the edition of the playbook prepared for this organisation.</div></div>
+      <div class="field"><label for="orgName">Your organisation</label><input id="orgName" autocomplete="organization" required maxlength="160"></div>
+      <div class="field"><label for="role">Your role <span class="opt">(optional)</span></label>
+        <select id="role"><option value="">Choose one</option><option>Practitioner</option><option>Reviewer</option><option>Steward</option><option>Sponsor</option><option>Not sure yet</option></select>
+        <div class="help">We use this to point you to your first templates.</div></div>
       <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off"></div>
       <label class="check"><input type="checkbox" id="privacy" required><span>I agree that Feenix may store my details to send me the playbook, as set out in the <a href="#" id="privLink2" target="_blank" rel="noopener">privacy notice</a>.</span></label>
       <label class="check"><input type="checkbox" id="optin"><span>Send me occasional Feenix updates on responsible AI in the built environment. You can unsubscribe at any time.</span></label>
@@ -413,14 +416,9 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
     if(F.by){
       var fh = document.getElementById("fwHero"); fh.textContent = "Foreword by " + F.by; fh.hidden = false;
     }
-    var sel = document.getElementById("org");
-    Object.keys(EDS).forEach(function(slug){
-      var o = document.createElement("option"); o.value = slug; o.textContent = EDS[slug].label;
-      if(slug === P.slug) o.selected = true;
-      sel.appendChild(o);
-    });
+    document.getElementById("channel").value = ((EDS[P.slug] || {}).label || name) + " channel";   // set by this landing page, not editable
   })();
-  function chosen(){ var s = document.getElementById("org").value || P.slug; try{ return localStorage.getItem("gj_edition_" + SLUG) || s; }catch(e){ return s; } }
+  function chosen(){ return P.slug; }   // each landing page serves its own edition
   function edition(slug){ return EDS[slug] || EDS[P.slug] || {}; }
   function pdfFor(slug){ return "../" + (edition(slug).pdf || ""); }
   function readFor(slug){ return "../read.html?ed=" + encodeURIComponent(EDS[slug] ? slug : P.slug); }
@@ -493,12 +491,13 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
     var name = $("fullName").value.trim(), email = $("email").value.trim();
     if(name.length < 2){ err.textContent = "Please enter your full name."; return; }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ err.textContent = "Please enter a valid email address."; return; }
-    if(!$("org").value){ err.textContent = "Please choose your organisation."; return; }
+    var orgName = $("orgName").value.trim();
+    if(orgName.length < 2){ err.textContent = "Please enter your organisation."; return; }
     if(!$("privacy").checked){ err.textContent = "Please tick the privacy box so we can send you the playbook."; return; }
     if(!C.testMode && (!C.flowUrl || C.flowUrl.indexOf("http") !== 0)){ err.textContent = "The form is not working right now. Please try again later, or email hello@feenix.tech."; return; }
 
     var payload = {
-      fullName: name, email: email, role: "", organisation: (EDS[$("org").value] || {}).label || "", edition: $("org").value, page: P.slug || "", action: intent,
+      fullName: name, email: email, role: $("role").value, organisation: orgName, channel: (EDS[P.slug] || {}).label || P.name || "", edition: P.slug, page: P.slug || "", action: intent,
       privacyAccepted: "Yes", marketingOptIn: $("optin").checked ? "Yes" : "No",
       source: (C.sourceTag ? C.sourceTag + " / " : "") + src, stage: LAUNCH ? "postlaunch" : "prelaunch", website: $("website").value
     };
@@ -510,7 +509,7 @@ html[data-theme="sepia"] .foreword{background:#f6eedc} html[data-theme="sepia"] 
         var first = name.split(/\s+/)[0];
         $("doneTitle").textContent = first ? "Thank you, " + first + "." : "Thank you.";
         if(LAUNCH){
-          markUnlocked(); store(BASE + "_" + $("org").value, "1"); store("gj_edition_" + SLUG, $("org").value); setDone($("org").value);
+          markUnlocked();
           $("doneText").textContent = "Your copy is on its way to your email, with a link to read it online. If it is not there in a few minutes, check your junk folder. To read it now, close this box and click Read online.";
         } else {
           $("doneText").textContent = "You are on the list. We will email Governing Judgement to you on 4 January 2027. If it has not arrived by the end of that day, check your junk folder or email hello@feenix.tech.";
